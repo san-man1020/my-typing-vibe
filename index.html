@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>專業打鼠隊</title>
+    <style>
+        body { font-family: 'Microsoft JhengHei', sans-serif; background-color: #e0f2f1; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 20px; }
+        
+        .header { color: #2e7d32; margin-bottom: 10px; }
+        
+        /* 遊戲主要容器 */
+        .game-container { display: flex; gap: 40px; align-items: flex-start; margin-top: 20px; }
+
+        /* 左側計分板 */
+        .rules-panel {
+            background: #fff; padding: 20px; border-radius: 15px; border: 4px solid #7d5a44;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.1); width: 200px;
+        }
+        .rules-panel h3 { margin-top: 0; color: #5d4037; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .rule-item { margin: 15px 0; font-weight: bold; text-align: left; }
+        
+        /* 遊戲區域 */
+        .main-game { display: flex; flex-direction: column; align-items: center; }
+        .stats { font-size: 28px; font-weight: bold; margin-bottom: 20px; background: #333; color: #fff; padding: 10px 30px; border-radius: 50px; }
+
+        /* 九宮格：調大尺寸 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 180px); /* 從150調大到180 */
+            grid-gap: 25px;
+        }
+
+        /* 地洞：調大尺寸 */
+        .hole {
+            width: 180px; height: 180px;
+            background: #5d4037; border-radius: 50%;
+            position: relative; overflow: hidden;
+            border: 10px solid #3e2723; box-shadow: inset 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        /* 地鼠：新增眼睛樣式 */
+        .mole {
+            width: 130px; height: 140px;
+            border-radius: 60px 60px 0 0;
+            position: absolute; bottom: -150px; left: 25px;
+            transition: bottom 0.15s ease-out; cursor: crosshair;
+            display: flex; justify-content: center; align-items: center;
+        }
+        /* 眼睛 */
+        .mole::before, .mole::after {
+            content: ""; width: 15px; height: 15px; background: white;
+            border-radius: 50%; position: absolute; top: 35px;
+        }
+        .mole::before { left: 35px; }
+        .mole::after { right: 35px; }
+        /* 瞳孔 */
+        .mole-eyes-inner {
+            width: 6px; height: 6px; background: black;
+            border-radius: 50%; position: absolute; top: 40px; z-index: 2;
+        }
+
+        .mole.normal { background-color: #a1887f; }
+        .mole.red { background-color: #ff1744; border: 4px solid #ffea00; }
+        .mole.black { background-color: #212121; }
+        .mole.up { bottom: 10px; }
+
+        #start-btn {
+            padding: 15px 40px; font-size: 22px; cursor: pointer;
+            background: #ff9800; color: white; border: none;
+            border-radius: 50px; font-weight: bold; transition: 0.2s;
+            margin-bottom: 20px; box-shadow: 0 4px #e65100;
+        }
+        #start-btn:active { transform: translateY(4px); box-shadow: none; }
+        #start-btn:disabled { background: #bdbdbd; box-shadow: none; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <h1 class="header">🐹 專業打鼠隊 🐹</h1>
+
+    <div class="game-container">
+        <div class="rules-panel">
+            <h3>老鼠的家：規則</h3>
+            <div class="rule-item" style="color: #8d6e63;">🟤 一般老鼠：+2 分</div>
+            <div class="rule-item" style="color: #d32f2f;">🔴 紅色老鼠：+10 分</div>
+            <div class="rule-item" style="color: #212121;">⚫ 黑色老鼠：-1 分</div>
+            <hr>
+            <p style="font-size: 14px; color: #666;">點擊老鼠來守護農莊！</p>
+        </div>
+
+        <div class="main-game">
+            <button id="start-btn" onclick="startGame()">開始掃蕩！</button>
+            <div class="stats">
+                得分: <span id="score">0</span> | 剩餘時間: <span id="time">30</span>s
+            </div>
+
+            <div class="grid">
+                <div class="hole" id="hole0"><div class="mole"><div class="mole-eyes-inner" style="left:40px"></div><div class="mole-eyes-inner" style="right:40px"></div></div></div>
+                <div class="hole" id="hole1"><div class="mole"><div class="mole-eyes-inner" style="left:40px"></div><div class="mole-eyes-inner" style="right:40px"></div></div></div>
+                <div class="hole" id="hole2"><div class="mole"><div class="mole-eyes-inner" style="left:40px"></div><div class="mole-eyes-inner" style="right:40px"></div></div></div>
+                <div class="hole" id="hole3"><div class="mole"><div class="mole-eyes-inner" style="left:40px"></div><div class="mole-eyes-inner" style="right:40px"></div></div></div>
+                <div class="hole" id="hole4"><div class="mole"><div class="mole-eyes-inner" style="left:40px"></div><div class="mole-eyes-inner" style="right:40px"></div></div></div>
+                <div class="hole" id="hole5"><div class="mole"><div class="mole-eyes-inner" style="left:40px"></div><div class="mole-eyes-inner" style="right:40px"></div></div></div>
+                <div class="hole" id="hole6"><div class="mole"><div class="mole-eyes-inner" style="left:40px"></div><div class="mole-eyes-inner" style="right:40px"></div></div></div>
+                <div class="hole" id="hole7"><div class="mole"><div class="mole-eyes-inner" style="left:40px"></div><div class="mole-eyes-inner" style="right:40px"></div></div></div>
+                <div class="hole" id="hole8"><div class="mole"><div class="mole-eyes-inner" style="left:40px"></div><div class="mole-eyes-inner" style="right:40px"></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const holes = document.querySelectorAll('.hole');
+        const scoreBoard = document.querySelector('#score');
+        const timeBoard = document.querySelector('#time');
+        const startBtn = document.querySelector('#start-btn');
+        let score = 0;
+        let timeLeft = 30;
+        let gameActive = false;
+        let timer;
+        let lastHole;
+
+        function startGame() {
+            score = 0;
+            timeLeft = 30;
+            scoreBoard.textContent = score;
+            timeBoard.textContent = timeLeft;
+            gameActive = true;
+            startBtn.disabled = true;
+
+            timer = setInterval(() => {
+                timeLeft--;
+                timeBoard.textContent = timeLeft;
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+
+            showMole();
+        }
+
+        function showMole() {
+            if (!gameActive) return;
+
+            // 確保不會連續出現在同一個洞
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * holes.length);
+            } while (idx === lastHole);
+            lastHole = idx;
+
+            const mole = holes[idx].querySelector('.mole');
+
+            // 決定種類
+            const rand = Math.random();
+            let type = 'normal';
+            if (rand < 0.1) type = 'red';      
+            else if (rand < 0.35) type = 'black'; 
+
+            mole.classList.add(type, 'up');
+
+            // 隨機停留時間
+            const duration = Math.random() * 400 + 600;
+
+            setTimeout(() => {
+                mole.classList.remove('up', 'normal', 'red', 'black');
+                if (gameActive) showMole();
+            }, duration);
+        }
+
+        holes.forEach(hole => {
+            hole.addEventListener('mousedown', () => {
+                const mole = hole.querySelector('.mole');
+                if (!mole.classList.contains('up')) return;
+
+                if (mole.classList.contains('red')) score += 10;
+                else if (mole.classList.contains('black')) score -= 1;
+                else score += 2;
+
+                scoreBoard.textContent = score;
+                mole.classList.remove('up');
+            });
+        });
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(timer);
+            startBtn.disabled = false;
+            alert(`掃蕩結束！「專業打鼠隊」本次得分：${score}`);
+        }
+    </script>
+</body>
+</html>
